@@ -1,0 +1,13 @@
+# Kernel build files
+*.o
+*.ko
+*.mod*
+Module.symvers
+modules.order
+.*.cmd
+
+# User space binary
+configurator
+
+# Temp / config
+config
