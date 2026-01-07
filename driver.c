@@ -3,8 +3,9 @@
 #include <linux/module.h>
 #include <linux/fs.h>
 #include <linux/uaccess.h>
-#include <linux/slab.h>
 #include <linux/mutex.h>
+#include <linux/slab.h>
+
 
 #define DEVICE_NAME "aditya"
 
@@ -14,30 +15,31 @@ static int major;
 
 static struct class *cls;
 
+
 struct aditya_device 
 {
 	unsigned char *buffer;
 	int size;
 	struct mutex lock;
 };
-struct aditya_device dev_data;
+
+static struct aditya_device dev_data;
+
 
 static long kernel_ioctl( struct file *file, unsigned int cmd, unsigned long arg )
 {
-	int val;
-	
 	switch(cmd)
 	{
+		
+		int val;
+		
 		case SET_SIZE_OF_QUEUE:
 			printk(KERN_INFO "Set Size of Queue command was called!!!\n");
 			
-			if( copy_from_user( &val, (int __user *)arg, sizeof(int) ) )
-				return -EFAULT;
-				
 			mutex_lock(&dev_data.lock);
 			
-			if( dev_data.buffer )
-				kfree( dev_data.buffer );
+			if(dev_data.buffer)
+				kfree(dev_data.buffer);
 				
 			dev_data.buffer = kmalloc( val, GFP_KERNEL );
 			
@@ -45,8 +47,7 @@ static long kernel_ioctl( struct file *file, unsigned int cmd, unsigned long arg
 			
 			mutex_unlock(&dev_data.lock);
 			
-			printk(KERN_ALERT "Queue is initialised with %d bytes\n", val);
-
+			printk(KERN_INFO "Queue memory is initialised!!!\n");
 			
 			break;
 			
@@ -75,7 +76,6 @@ static int __init v_init(void)
     printk(KERN_ALERT "device created successfully!!!\n");
     return 0;
 }
-
 static void __exit v_exit(void)
 {
 	device_destroy(cls, MKDEV(major,0) );
@@ -87,5 +87,4 @@ static void __exit v_exit(void)
 module_init(v_init);
 module_exit(v_exit);
 MODULE_LICENSE("GPL");
-
 
